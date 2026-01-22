@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>System Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+body{
+  font-family: Kanit, sans-serif;
+  background:#020617;
+  color:white;
+  text-align:center;
+  padding:30px;
+}
+.card{
+  max-width:360px;
+  margin:auto;
+  background:#0f172a;
+  border-radius:18px;
+  padding:25px;
+}
+.big{
+  font-size:42px;
+  font-weight:bold;
+}
+.status{
+  margin:10px 0 20px;
+  font-size:18px;
+}
+
+/* SWITCH */
+.switch-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:18px;
+  font-size:18px;
+}
+.switch{
+  position:relative;
+  width:60px;
+  height:34px;
+}
+.switch input{display:none;}
+.slider{
+  position:absolute;
+  inset:0;
+  background:#ef4444;
+  border-radius:34px;
+  transition:.4s;
+}
+.slider:before{
+  content:"";
+  position:absolute;
+  height:26px;
+  width:26px;
+  left:4px;
+  bottom:4px;
+  background:white;
+  border-radius:50%;
+  transition:.4s;
+}
+input:checked + .slider{
+  background:#22c55e;
+}
+input:checked + .slider:before{
+  transform:translateX(26px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>System Control</h2>
+
+  <div class="big" id="people">0</div>
+  <div class="status" id="systemStatus">SYSTEM OFF</div>
+
+  <div class="switch-row">
+    <span>เปิดระบบ</span>
+    <label class="switch">
+      <input type="checkbox" id="systemSwitch">
+      <span class="slider"></span>
+    </label>
+  </div>
+</div>
+
+<script>
+/* ===== FIREBASE CONFIG ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAY7dNXGLfeirlYUR_clmcM0NSUFJibvGM",
+  databaseURL: "https://led01-fed0f-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const peopleEl = document.getElementById("people");
+const statusEl = document.getElementById("systemStatus");
+const systemSwitch = document.getElementById("systemSwitch");
+
+/* ===== READ ===== */
+db.ref("room").on("value", snap=>{
+  const d = snap.val();
+  if(!d) return;
+
+  peopleEl.innerText = d.people ?? 0;
+  systemSwitch.checked = !!d.system;
+
+  if(d.system){
+    statusEl.innerText = "SYSTEM ON";
+    statusEl.style.color = "#22c55e";
+  }else{
+    statusEl.innerText = "SYSTEM OFF";
+    statusEl.style.color = "#ef4444";
+  }
+});
+
+/* ===== WRITE ===== */
+systemSwitch.onchange = ()=>{
+  if(systemSwitch.checked){
+    db.ref("room").update({
+      system: true
+    });
+  }else{
+    db.ref("room").update({
+      system: false,
+      light: false,
+      manual: false
+    });
+  }
+};
+</script>
+
+</body>
+</html>
